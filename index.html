@@ -98,6 +98,7 @@
 <div id="hud">
   <div id="hudL">
     <div class="chip"><span class="ico">🪙</span><span id="coinTxt">0</span></div>
+    <div class="chip"><span class="ico">🚩</span><span id="roundTxt">1/3</span></div>
     <div class="chip"><span class="ico">⭐</span><span id="scoreTxt">0</span></div>
     <div class="chip" id="livesChip"><span id="livesTxt">❤️❤️❤️</span></div>
     <div class="chip" id="timerChip"><span class="ico">⏱</span><span id="timeTxt">300</span></div>
@@ -127,9 +128,9 @@
   <h1>MOMO<br><span>RUSH</span></h1>
   <p class="sub">Beat the dusk. Stomp the spike-mites. Plant the flag.<br><b style="color:#ffd86b">9 out of 10 players don't make it past the canyon — can you?</b></p>
   <div class="diffRow">
-    <div class="diff" data-d="chill">🌱 CHILL<small>5 hearts · extra platforms</small></div>
-    <div class="diff sel" data-d="classic">⚡ CLASSIC<small>3 hearts · the real deal</small></div>
-    <div class="diff" data-d="inferno">🔥 INFERNO<small>2 hearts · fast enemies</small></div>
+    <div class="diff sel" data-d="chill">🌱 CHILL<small>5 hearts · easy &amp; breezy</small></div>
+    <div class="diff" data-d="classic">⚡ CLASSIC<small>4 hearts · balanced fun</small></div>
+    <div class="diff" data-d="inferno">🔥 INFERNO<small>3 hearts · fast enemies</small></div>
   </div>
   <button class="bigBtn" id="btnStart">▶ &nbsp;START RUN</button>
   <div class="howRow">
@@ -157,14 +158,14 @@
     <div class="statCard"><div class="v" id="ovScore">0</div><div class="k">Score</div></div>
     <div class="statCard"><div class="v" id="ovCoins">0</div><div class="k">Coins</div></div>
   </div>
-  <button class="bigBtn" id="btnRetry">↻ &nbsp;TRY AGAIN</button>
+  <button class="bigBtn" id="btnRetry">↻ &nbsp;RETRY THIS ROUND</button>
   <button class="ghostBtn" id="btnQuit2">TITLE</button>
 </div>
 
 <!-- Win -->
 <div class="screen hidden" id="scrWin">
-  <div class="eyebrow">Flag planted!</div>
-  <h1 style="text-shadow:0 0 38px rgba(94,240,192,.6),4px 4px 0 #0f8a64,8px 8px 0 rgba(0,0,0,.35)">COURSE<br>CLEAR</h1>
+  <div class="eyebrow">All 3 rounds cleared!</div>
+  <h1 style="text-shadow:0 0 38px rgba(94,240,192,.6),4px 4px 0 #0f8a64,8px 8px 0 rgba(0,0,0,.35)">ALL<br>CLEAR</h1>
   <div class="statRow">
     <div class="statCard"><div class="v" id="wnScore">0</div><div class="k">Score</div></div>
     <div class="statCard"><div class="v" id="wnCoins">0</div><div class="k">Coins</div></div>
@@ -187,7 +188,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let DPR=1, scale=1, viewW=0, viewH=ROWS*TILE;
 
 /* ---------------- Level construction ---------------- */
-const COLS=210;
+let COLS=210;
 let grid=[];           // 2D char grid
 function emptyGrid(){grid=Array.from({length:ROWS},()=>Array(COLS).fill('.'));}
 function ground(x1,x2,top=GROUND){for(let x=x1;x<=x2;x++)for(let y=top;y<ROWS;y++)grid[y][x]= y===top?'#':'D';}
@@ -201,8 +202,23 @@ function stairsDown(x,h){for(let i=0;i<h;i++)for(let y=GROUND-1;y>=GROUND-1-(h-1
 const enemies=[]; const E=(x,type='mite')=>enemies.push({sx:x*TILE+8,type});
 let flagX=0, checkpointX=0;
 
+/* ---- Rounds registry: name, width, sky theme, builder ---- */
+const LEVELS=[
+  {name:'NEON DUSK',     cols:210, theme:['#1a1038','#5b2a6e','#ff6b6b'], build:buildR1},
+  {name:'CRYSTAL NIGHT', cols:192, theme:['#0b1638','#1e3a6e','#39d6f0'], build:buildR2},
+  {name:'INFERNO RIDGE', cols:202, theme:['#2b0a14','#6e1e2a','#ff9a3d'], build:buildR3}
+];
+let levelIndex=0, roundSnap={score:0,coins:0};
+
 function buildLevel(){
+  const L=LEVELS[levelIndex];
+  COLS=L.cols;
   emptyGrid(); enemies.length=0;
+  L.build();
+}
+
+/* ---- ROUND 1 — Neon Dusk ---- */
+function buildR1(){
   // opening stretch
   ground(0,24);
   qblock(9,8); brick(10,8); qblock(11,8); coin(10,5);
@@ -259,6 +275,88 @@ function buildLevel(){
     plat(124,125,9);plat(129,130,7);// platform-hop safety steps
     plat(134,135,7);plat(140,141,9);
     plat(169,170,11);               // last gap before final stretch
+  }
+}
+
+/* ---- ROUND 2 — Crystal Night ---- */
+function buildR2(){
+  ground(0,18);
+  qblock(7,8); brick(8,8); qblock(9,8); coin(8,5); E(12);
+  // ascending crystal steps
+  plat(21,23,10); coin(22,8);
+  plat(26,28,8);  coin(27,6);
+  plat(31,33,6);  coin(32,4);
+  ground(36,60);
+  brick(40,7); qblock(41,7); brick(42,7); qblock(43,7); brick(44,7); qblock(45,7); brick(46,7);
+  E(44); E(50); E(55,'spike');
+  pipe(58,3);
+  plat(63,65,9); coin(64,7);
+  plat(68,70,9); coin(69,7);
+  ground(73,100);
+  grid[GROUND-1][78]='K'; checkpointX=78*TILE;
+  stairsUp(84,5); stairsDown(90,5);
+  qblock(97,7); coin(96,4); coin(98,4);
+  plat(103,105,9); coin(104,7);
+  ground(108,132);
+  E(112); E(117); E(122,'spike');
+  brick(114,8); qblock(115,8); brick(116,8); qblock(115,4);
+  pipe(128,2);
+  plat(135,137,9); plat(140,142,7); plat(145,147,9);
+  coin(136,7); coin(141,5); coin(146,7);
+  ground(150,COLS-1);
+  stairsUp(154,4);
+  E(162); E(166,'spike');
+  coin(170,6); coin(171,5); coin(172,6);
+  flagX=176*TILE; grid[GROUND-1][176]='F';
+  for(let y=GROUND-4;y<GROUND;y++)for(let x=183;x<=188;x++)grid[y][x]='D';
+  grid[GROUND-5][185]='#';grid[GROUND-5][186]='#';
+  if(D().helpers){
+    plat(19,20,11); plat(24,25,9); plat(29,30,7);
+    plat(34,35,8);
+    plat(61,62,10); plat(66,67,9); plat(71,72,10);
+    plat(101,102,10); plat(106,107,10);
+    plat(133,134,10); plat(138,139,8); plat(143,144,8); plat(148,149,10);
+  }
+}
+
+/* ---- ROUND 3 — Inferno Ridge ---- */
+function buildR3(){
+  ground(0,14);
+  E(8,'spike'); qblock(10,8);
+  plat(17,18,10); plat(21,22,8); plat(25,26,10);
+  coin(17,8); coin(21,6); coin(25,8);
+  ground(29,50);
+  E(33); E(37,'spike'); E(41); E(45,'spike');
+  brick(38,8); qblock(39,8); brick(40,8); coin(39,5);
+  pipe(48,4);
+  plat(53,54,9); plat(57,58,7); plat(61,62,9);
+  coin(53,7); coin(57,5); coin(61,7);
+  ground(65,92);
+  grid[GROUND-1][70]='K'; checkpointX=70*TILE;
+  stairsUp(74,5); stairsDown(80,5);
+  E(86); E(89,'spike');
+  qblock(87,7);
+  plat(95,96,10); plat(99,100,8); plat(103,104,6);
+  coin(95,8); coin(99,6); coin(103,4);
+  ground(107,134);
+  E(111,'spike'); E(115); E(119,'spike'); E(123);
+  brick(116,8); qblock(117,8); brick(118,8); qblock(117,4);
+  pipe(130,3);
+  plat(137,138,9); plat(141,142,9); plat(145,146,7);
+  ground(149,172);
+  E(153); E(157,'spike'); E(161); E(165,'spike');
+  coin(155,8); coin(156,7); coin(157,8);
+  stairsUp(166,6);
+  ground(175,COLS-1);
+  flagX=182*TILE; grid[GROUND-1][182]='F';
+  for(let y=GROUND-4;y<GROUND;y++)for(let x=190;x<=195;x++)grid[y][x]='D';
+  grid[GROUND-5][192]='#';grid[GROUND-5][193]='#';
+  if(D().helpers){
+    plat(15,16,11); plat(19,20,9); plat(23,24,9); plat(27,28,11);
+    plat(51,52,10); plat(55,56,8); plat(59,60,8); plat(63,64,10);
+    plat(93,94,11); plat(97,98,9); plat(101,102,7); plat(105,106,8);
+    plat(135,136,10); plat(139,140,10); plat(143,144,8); plat(147,148,8);
+    plat(173,174,11);
   }
 }
 const solid=c=>'#DB?=SpPQ'.includes(c);
@@ -320,11 +418,11 @@ let state=ST.TITLE;
 
 /* ---- Difficulty presets ---- */
 const DIFFS={
-  chill:  {espd:38, lives:5, time:420, spikes:false, helpers:true,  bounce:-600},
-  classic:{espd:60, lives:3, time:300, spikes:true,  helpers:true,  bounce:-560},
-  inferno:{espd:105,lives:2, time:220, spikes:true,  helpers:false, bounce:-560}
+  chill:  {espd:30, lives:5, time:480, spikes:false, helpers:true,  bounce:-620},
+  classic:{espd:46, lives:4, time:380, spikes:true,  helpers:true,  bounce:-580},
+  inferno:{espd:85, lives:3, time:280, spikes:true,  helpers:false, bounce:-560}
 };
-let diffKey='classic';
+let diffKey='chill';
 const D=()=>DIFFS[diffKey];
 document.querySelectorAll('.diff').forEach(b=>{
   b.addEventListener('click',()=>{diffKey=b.dataset.d;
@@ -339,8 +437,8 @@ function newPlayer(x){
     sqX:1, sqY:1, runT:0, dead:false};
 }
 function resetRun(full=true){
+  if(full){levelIndex=0;roundSnap={score:0,coins:0};coins=0;score=0;lives=D().lives;timeLeft=D().time;gotCheckpoint=false;}
   buildLevel();
-  if(full){coins=0;score=0;lives=D().lives;timeLeft=D().time;gotCheckpoint=false;}
   const sx=(full||!gotCheckpoint)?2*TILE:checkpointX;
   player=newPlayer(sx);
   camX=Math.max(0,sx-viewW*.35);
@@ -364,6 +462,7 @@ function popup(x,y,txt,color='#ffd86b'){popups.push({x,y,txt,life:.9,color});}
 const $=id=>document.getElementById(id);
 function updateHUD(){
   $('coinTxt').textContent=coins;
+  $('roundTxt').textContent=(levelIndex+1)+'/'+LEVELS.length;
   $('scoreTxt').textContent=score;
   $('livesTxt').textContent='❤️'.repeat(Math.max(0,lives));
   $('timeTxt').textContent=Math.ceil(timeLeft);
@@ -373,7 +472,7 @@ function bigMsg(t,ms=1200){const el=$('bigMsg');el.textContent=t;el.style.opacit
   clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,ms);}
 
 /* ---------------- Physics ---------------- */
-const GRAV=2300, MAXFALL=1100, ACC=2400, FRI=2200, MAXVX=330, JUMPV=830;
+const GRAV=2100, MAXFALL=1050, ACC=2400, FRI=2200, MAXVX=330, JUMPV=830;
 
 function rectVsGrid(e,dt){
   // horizontal
@@ -422,7 +521,10 @@ function update(dt){
     if(flagSlide>0.9){player.x+=160*dt;player.face=1;player.runT+=dt*10;}
     parts.forEach(stepPart(dt)); parts=parts.filter(p=>p.life>0);
     winTimer+=dt;
-    if(winTimer>2.6)doWin();
+    if(winTimer>2.6){
+      if(levelIndex<LEVELS.length-1)nextRound();
+      else doWin();
+    }
     return;
   }
   if(state===ST.DYING){
@@ -451,9 +553,9 @@ function update(dt){
   p.vx=Math.max(-MAXVX,Math.min(MAXVX,p.vx));
 
   // jump: buffer + coyote
-  if(jumpPressed){p.jbuf=.12;jumpPressed=false;}
+  if(jumpPressed){p.jbuf=.18;jumpPressed=false;}
   p.jbuf-=dt; p.coyote-=dt;
-  if(p.onGround)p.coyote=.1;
+  if(p.onGround)p.coyote=.16;
   if(p.jbuf>0&&p.coyote>0){
     p.vy=-JUMPV;p.coyote=0;p.jbuf=0;sfx.jump();
     p.sqX=.7;p.sqY=1.35;
@@ -504,7 +606,7 @@ function update(dt){
     if(e.hitWall)e.vx=Math.abs(e.vx)*(e.hitWall>0?-1:1);
     // collide with player
     if(p.inv<=0&&rectsHit(p,e)){
-      if(p.vy>120&&p.y+p.h-e.y<26&&e.type!=='spike'){
+      if(p.vy>80&&p.y+p.h-e.y<34&&e.type!=='spike'){
         e.alive=false;e.squish=0;p.vy=D().bounce;score+=150;sfx.stomp();
         burst(e.x+e.w/2,e.y+e.h/2,'#b79cff',12);popup(e.x+e.w/2,e.y,'+150','#b79cff');shakeIt(3);updateHUD();
       } else if(p.vy>120&&e.type==='spike'){hurt();}
@@ -531,7 +633,7 @@ function hurt(){
   lives--;updateHUD();sfx.hurt();shakeIt(7);
   burst(p.x+p.w/2,p.y+p.h/2,'#ff6b6b',16,260);
   if(lives<=0){killPlayer(false);return;}
-  p.inv=1.6;p.vy=-460;p.vx=-p.face*260;
+  p.inv=2.2;p.vy=-420;p.vx=-p.face*210;
   bigMsg('OUCH!');
 }
 function killPlayer(){
@@ -551,7 +653,27 @@ function startFlag(){
   player.vx=0;player.vy=0;player.x=flagX+8;
   score+=Math.ceil(timeLeft)*5+lives*500;
   burst(flagX+24,(GROUND-5)*TILE,'#5ef0c0',30,320);
-  bigMsg('COURSE CLEAR!',2400);updateHUD();
+  bigMsg(levelIndex<LEVELS.length-1?'ROUND '+(levelIndex+1)+' CLEAR!':'ALL CLEAR!',2400);
+  updateHUD();
+}
+function nextRound(){
+  levelIndex++;
+  roundSnap={score,coins};
+  gotCheckpoint=false;
+  timeLeft=D().time;timeAcc=0;
+  resetRun(false);
+  state=ST.PLAY;
+  sfx.power();
+  bigMsg('ROUND '+(levelIndex+1)+' — '+LEVELS[levelIndex].name,2200);
+}
+function retryRound(){
+  audio();
+  lives=D().lives;timeLeft=D().time;timeAcc=0;
+  score=roundSnap.score;coins=roundSnap.coins;
+  gotCheckpoint=false;
+  resetRun(false);
+  state=ST.PLAY;show(null);setPlayingUI(true);
+  bigMsg('ROUND '+(levelIndex+1)+' — RETRY');
 }
 
 /* ---------------- Screens ---------------- */
@@ -563,7 +685,8 @@ function setPlayingUI(on){
 }
 const isTouch=()=>matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 
-function startGame(){audio();resetRun(true);state=ST.PLAY;show(null);setPlayingUI(true);bigMsg('GO!');}
+function startGame(){audio();resetRun(true);state=ST.PLAY;show(null);setPlayingUI(true);
+  bigMsg('ROUND 1 — '+LEVELS[0].name,1800);}
 function togglePause(){
   if(state===ST.PLAY){state=ST.PAUSE;show('scrPause');}
   else if(state===ST.PAUSE){state=ST.PLAY;show(null);}
@@ -577,7 +700,7 @@ function toTitle(){state=ST.TITLE;show('scrTitle');setPlayingUI(false);}
 $('btnStart').onclick=startGame;
 $('btnResume').onclick=togglePause;
 $('btnPause').onclick=togglePause;
-$('btnRetry').onclick=startGame;
+$('btnRetry').onclick=retryRound;
 $('btnAgain').onclick=startGame;
 $('btnQuit').onclick=toTitle;$('btnQuit2').onclick=toTitle;$('btnQuit3').onclick=toTitle;
 $('btnSound').onclick=()=>{muted=!muted;$('btnSound').textContent=muted?'🔇':'🔊';audio();};
@@ -593,10 +716,10 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
-const sky1='#1a1038',sky2='#5b2a6e',sky3='#ff6b6b';
 function drawSky(t){
+  const th=LEVELS[levelIndex].theme;
   const g=ctx.createLinearGradient(0,0,0,viewH);
-  g.addColorStop(0,sky1);g.addColorStop(.55,sky2);g.addColorStop(1,sky3);
+  g.addColorStop(0,th[0]);g.addColorStop(.55,th[1]);g.addColorStop(1,th[2]);
   ctx.fillStyle=g;ctx.fillRect(0,0,viewW,viewH);
   // sun
   const sx=viewW*.72-camX*.04, sy=viewH*.42;

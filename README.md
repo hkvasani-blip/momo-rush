@@ -20,11 +20,21 @@ Created by **Hirenkumar Vasani**.
 
 ⚠️ The red **spiky** mites can't be stomped — jump over them!
 
+## Rounds
+
+Three rounds, each with its own theme, layout, mid-level checkpoint, and flag finale:
+
+1. 🌆 **Neon Dusk** — the canyon classic
+2. 🌌 **Crystal Night** — vertical climbs under a blue sky
+3. 🌋 **Inferno Ridge** — enemy gauntlet for the brave
+
+Score, coins and hearts carry over between rounds. Game over? Retry the **current round** — no starting from scratch.
+
 ## Difficulty levels
 
-- 🌱 **Chill** — 5 hearts, slower enemies, extra helper platforms, 7-minute timer
-- ⚡ **Classic** — 3 hearts, the intended experience
-- 🔥 **Inferno** — 2 hearts, fast enemies, no helper platforms, tight timer
+- 🌱 **Chill** (default) — 5 hearts, slow enemies, helper platforms, 8-minute timer
+- ⚡ **Classic** — 4 hearts, balanced challenge with helper platforms
+- 🔥 **Inferno** — 3 hearts, fast enemies, no helper platforms
 
 Collect 20 coins for a 1-UP. Hit the mid-level checkpoint to respawn there.
 
